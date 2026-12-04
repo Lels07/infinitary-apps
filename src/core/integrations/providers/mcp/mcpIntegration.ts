@@ -16,7 +16,11 @@ import {
 } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import * as m from "@shared/i18n/messages.generated";
-import { INTEGRATION_KIND_NAMES, integrationMcpAddSchema } from "@shared/integrations";
+import {
+  INTEGRATION_KIND_NAMES,
+  integrationMcpAddSchema,
+  isValidMcpBearerToken,
+} from "@shared/integrations";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -35,6 +39,7 @@ import {
   type IntegrationSignInHandle,
 } from "../../binding";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
+import { createMcpBearerLifecycle } from "./bearerLifecycle";
 import {
   guardedMcpFetch,
   guardedSignInFetch,
@@ -112,6 +117,8 @@ export type McpIntegrationOptions = {
   changed: () => void;
   /** DNS for an address's checks; tests answer it themselves. */
   resolve?: McpResolver;
+  /** Certificate authorities for an isolated transport test. */
+  roots?: () => readonly string[];
   /** How long a program may sit unused before it is stopped. */
   idleMs?: number;
   /** Where a server's keys are kept; a run without Secrets keeps a line's values as written. */
@@ -188,6 +195,31 @@ export function mcpIntegration(
   let servers = launched ?? [];
   const links = new Map<string, Promise<Link>>();
   const editing = new Map<string, string>();
+  /** Servers being added: their line, so the broker starts one before it is saved. */
+  const adding = new Map<string, Pick<McpSavedServer, "name" | "runs" | "network">>();
+  const nameOf = (id: string): string =>
+    servers.find((entry) => entry.id === id)?.name ?? adding.get(id)?.name ?? id;
+  const bearer = createMcpBearerLifecycle({
+    root: options.root,
+    keys: options.keys,
+    hasServer: (id) => servers.some((server) => server.id === id),
+    nameOf,
+    isAdding: (id) => adding.has(id),
+    editing,
+    guarded: (id) => {
+      const server = servers.find((entry) => entry.id === id) ?? adding.get(id);
+      if (!server) return undefined;
+      const runs = parseRuns(server.runs);
+      if (runs.kind !== "address") return undefined;
+      const destination = holdMcpDestination(runs.url, server.network ?? "public");
+      return guardedMcpFetch(
+        destination,
+        options.resolve,
+        destination.mode === "local" ? options.roots : undefined,
+      );
+    },
+    connectError: (message) => new McpConnectError(message),
+  });
   const idleMs = options.idleMs ?? IDLE_MS;
   const now = options.now ?? Date.now;
   const signInStore = new McpSignInStore(options.root);
@@ -281,7 +313,17 @@ export function mcpIntegration(
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
       const destination = holdMcpDestination(runs.url, server.network ?? "public");
-      const guarded = guardedMcpFetch(destination, options.resolve);
+      const guarded = guardedMcpFetch(
+        destination,
+        options.resolve,
+        destination.mode === "local" ? options.roots : undefined,
+      );
+      if (bearer.unreadable) throw new McpConnectError(m.integrationsMcpBearerUnreadable());
+      if (bearer.of(server.id)) {
+        const fetch = bearer.fetchFor(server.id);
+        if (!fetch) throw new McpConnectError(m.integrationsMcpBearerUnavailable());
+        return new StreamableHTTPClientTransport(new URL(destination.baseUrl), { fetch });
+      }
       // Listening for a sign-in's ask sends no key: it is what a server says
       // before anyone has signed in.
       if (heard) {
@@ -352,10 +394,6 @@ export function mcpIntegration(
     return link;
   };
 
-  /** Servers being added: their line, so the broker starts one before it is saved. */
-  const adding = new Map<string, Pick<McpSavedServer, "name" | "runs" | "network">>();
-  const nameOf = (id: string): string =>
-    servers.find((entry) => entry.id === id)?.name ?? adding.get(id)?.name ?? id;
   const networkOf = (id: string): NonNullable<McpSavedServer["network"]> =>
     servers.find((entry) => entry.id === id)?.network ?? adding.get(id)?.network ?? "public";
   const setHealth = (id: string, health: McpSavedServer["health"]) => {
@@ -374,6 +412,14 @@ export function mcpIntegration(
   /** A request a signed-in server refused even with a key just renewed: signed out. */
   const signedOutBy = (id: string, error: unknown): McpSignedOutError | undefined => {
     if (error instanceof McpSignedOutError) return error;
+    if (
+      bearer.of(id) &&
+      (error instanceof UnauthorizedError ||
+        (SdkHttpError.isInstance(error) && error.status === 401))
+    ) {
+      setHealth(id, "needs_reauth");
+      return new McpSignedOutError(m.integrationsMcpBearerRefused());
+    }
     if (!signInOf(id)) return undefined;
     if (
       error instanceof UnauthorizedError ||
@@ -792,6 +838,7 @@ export function mcpIntegration(
   };
 
   const linkOf = async (id: string): Promise<() => Link> => {
+    await bearer.drainRetired(id);
     const server = serverOf(id);
     // A signed-out row asks for nothing until the person signs in again.
     if (server.health === "needs_reauth" && signInOf(id)) {
@@ -812,12 +859,13 @@ export function mcpIntegration(
           update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
           return link;
         } catch (error) {
+          const thrown = signedOutBy(id, error) ?? error;
           if (links.get(id) === starting) {
             links.delete(id);
-            if (!(error instanceof McpSignedOutError)) setHealth(id, "unavailable");
+            if (!(thrown instanceof McpSignedOutError)) setHealth(id, "unavailable");
           }
           await link?.client.close().catch(() => undefined);
-          throw error;
+          throw thrown;
         }
       });
       pending = starting;
@@ -860,7 +908,17 @@ export function mcpIntegration(
   const refresh = async (id: string, link: Link) => {
     const active = links.get(id);
     if ((await active) !== link || links.get(id) !== active) return;
-    const lists = await listed(link.client);
+    let lists: Awaited<ReturnType<typeof listed>>;
+    try {
+      lists = await listed(link.client);
+    } catch (error) {
+      const out = signedOutBy(id, error);
+      if (out) {
+        await stop(id);
+        throw out;
+      }
+      throw error;
+    }
     if (links.get(id) === active) update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
   };
 
@@ -939,6 +997,7 @@ export function mcpIntegration(
     const keys = options.keys;
     if (!keys?.shown()) return Promise.resolve();
     moving ??= (async () => {
+      if (launched) await bearer.sweepOrphans();
       // A sign-in whose server is gone - removed by a build without sign-ins -
       // is forgotten, but only when both files were read whole.
       if (launched && launchedSignIns && adding.size === 0)
@@ -987,7 +1046,21 @@ export function mcpIntegration(
     health: server.health,
     name: server.name,
     runs: server.runs,
-    ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
+    ...(!isAddress(server.runs) || bearer.of(server.id) ? { canEditRuns: true as const } : {}),
+    ...(bearer.of(server.id)
+      ? {
+          credentialRevision: bearer.of(server.id)?.key
+            ? `kept:${bearer.of(server.id)?.key}`
+            : "missing",
+          secrets: [
+            {
+              name: "bearer",
+              label: m.integrationsMcpBearerToken(),
+              kept: !!bearer.of(server.id)?.key,
+            },
+          ],
+        }
+      : {}),
     actions: actionsOf(server),
     ...(server.subscribe && server.resources.length > 0 ? { events: [eventOf()] } : {}),
     ...(signIns.some((entry) => entry.id === server.id) ? { signIn: true as const } : {}),
@@ -1007,10 +1080,12 @@ export function mcpIntegration(
       return out;
     },
 
-    add: async (input, claim, signIn) => {
+    add: async (input, claim, signIn, bearerToken) => {
       const { name, runs: typed } = integrationMcpAddSchema.parse(input);
       // The id is held before anything waits, so an overlapping addition takes another.
       const id = freeId(name, servers, claim);
+      if (bearer.unreadable) throw new McpConnectError(m.integrationsMcpBearerUnreadable());
+      await bearer.clearOrphan(id);
       let network: McpSavedServer["network"];
       let address: string | undefined;
       try {
@@ -1022,18 +1097,29 @@ export function mcpIntegration(
             "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
           );
         if (parsed.kind === "address") {
+          if (bearerToken !== undefined && new URL(parsed.url).protocol !== "https:")
+            throw new McpConnectError(m.integrationsMcpBearerHttps());
           network = (await readMcpDestination(parsed.url, options.resolve)).mode;
           address = parsed.url;
+        } else if (bearerToken !== undefined) {
+          throw new McpConnectError(m.integrationsMcpBearerHttps());
         }
+        if (bearerToken !== undefined && !isValidMcpBearerToken(bearerToken))
+          throw new McpConnectError(m.integrationsMcpBearerInvalid());
       } catch (error) {
         throw new McpConnectError(wordsOf(error));
       }
       // Its values go into Secrets first, so the line it saves names them.
       adding.set(id, { name, runs: typed, ...(network ? { network } : {}) });
       let kept: string[] = [];
+      let stagedBearer: Awaited<ReturnType<typeof bearer.stageAdd>> | undefined;
       try {
         let runs = typed;
         const keys = options.keys;
+        if (bearerToken !== undefined) {
+          if (!address) throw new McpConnectError(m.integrationsMcpBearerUnavailable());
+          stagedBearer = await bearer.stageAdd(id, name, address, bearerToken);
+        }
         if (keys?.shown()) {
           const moved = await keepValues(keys, name, typed);
           if (!moved)
@@ -1053,7 +1139,7 @@ export function mcpIntegration(
         try {
           link = await connect(
             { id, name, runs, network },
-            address
+            address && bearerToken === undefined
               ? (heard) => {
                   challenge = heard;
                 }
@@ -1075,17 +1161,20 @@ export function mcpIntegration(
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
           pendingSignIns.delete(id);
-          save([
-            ...servers,
-            {
-              id,
-              name,
-              runs,
-              ...(network ? { network } : {}),
-              health: "ok",
-              ...lists,
-            },
-          ]);
+          const saveServer = () =>
+            save([
+              ...servers,
+              {
+                id,
+                name,
+                runs,
+                ...(network ? { network } : {}),
+                health: "ok",
+                ...lists,
+              },
+            ]);
+          if (stagedBearer) stagedBearer.commit(saveServer);
+          else saveServer();
         } catch (error) {
           await link.client.close().catch(() => undefined);
           throw new McpConnectError(wordsOf(error, link));
@@ -1096,6 +1185,7 @@ export function mcpIntegration(
       } finally {
         await dropPending(id, network ?? "public");
         adding.delete(id);
+        await stagedBearer?.cleanup();
         if (kept.length > 0 && options.keys) await forgetKept(options.keys, kept);
       }
     },
@@ -1104,6 +1194,57 @@ export function mcpIntegration(
       const before = serverOf(id);
       const earlier = parseRuns(before.runs);
       const proposed = parseRuns(typed);
+      const bearerEntry = bearer.of(id);
+      if (bearerEntry) {
+        if (earlier.kind !== "address" || proposed.kind !== "address")
+          throw new McpConnectError(m.integrationsMcpBearerOrigin());
+        let proposedUrl: URL;
+        try {
+          proposedUrl = new URL(proposed.url);
+        } catch {
+          throw new McpConnectError(m.integrationsMcpBearerHttps());
+        }
+        if (proposedUrl.protocol !== "https:")
+          throw new McpConnectError(m.integrationsMcpBearerHttps());
+        if (proposedUrl.origin !== bearerEntry.origin)
+          throw new McpConnectError(m.integrationsMcpBearerOrigin());
+        if (!bearerEntry.key) throw new McpConnectError(m.integrationsMcpBearerUnavailable());
+        if (before.runs === typed) return;
+        if (editing.has(id)) throw new McpConnectError(m.integrationsMcpEditChanged());
+        const candidateId = randomUUID();
+        editing.set(id, candidateId);
+        adding.set(candidateId, { name: before.name, runs: typed, network: before.network });
+        const dropCandidate = bearer.stageCandidate(candidateId, bearerEntry);
+        let link: Link | undefined;
+        try {
+          const destination = await readMcpDestination(proposed.url, options.resolve);
+          if (destination.mode !== (before.network ?? "public"))
+            throw new McpConnectError(m.integrationsMcpBearerOrigin());
+          link = await connect({
+            id: candidateId,
+            name: before.name,
+            runs: typed,
+            network: before.network,
+          });
+          const lists = savedLists(await listed(link.client), before);
+          if (serverOf(id) !== before || editing.get(id) !== candidateId)
+            throw new McpConnectError(m.integrationsMcpEditChanged());
+          commit(() =>
+            save(
+              servers.map((entry) =>
+                entry === before ? { ...entry, runs: typed, health: "ok", ...lists } : entry,
+              ),
+            ),
+          );
+          await stop(id);
+        } finally {
+          await link?.client.close().catch(() => undefined);
+          dropCandidate();
+          adding.delete(candidateId);
+          if (editing.get(id) === candidateId) editing.delete(id);
+        }
+        return;
+      }
       if (earlier.kind !== "program" || proposed.kind !== "program")
         throw new McpConnectError(m.integrationsMcpEditUnavailable());
       if (editing.has(id)) throw new McpConnectError(m.integrationsMcpEditChanged());
@@ -1167,8 +1308,23 @@ export function mcpIntegration(
       }
     },
 
+    setSecret: (id, slot, value, commit) =>
+      bearer.setSecret(id, slot, value, commit, {
+        stop,
+        setUnavailable: (targetId) => setHealth(targetId, "unavailable"),
+        reconnect: (targetId) =>
+          linkOf(targetId).then(
+            (linked) => {
+              linked();
+            },
+            () => undefined,
+          ),
+      }),
+
     signInAgain: async (id, handle) => {
       const server = serverOf(id);
+      if (bearer.of(id) || bearer.unreadable)
+        throw new McpConnectError(m.integrationsSignInNoneAgain({ name: server.name }));
       if (!isAddress(server.runs))
         throw new McpConnectError(`${server.name} runs on this computer and has no sign-in.`);
       const { url } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
@@ -1216,10 +1372,11 @@ export function mcpIntegration(
     },
 
     remove: async (id) => {
-      editing.delete(id);
+      if (editing.has(id)) throw new McpConnectError(m.integrationsMcpEditChanged());
       const removed = servers.find((entry) => entry.id === id);
-      void stop(id);
+      await stop(id);
       save(servers.filter((entry) => entry.id !== id));
+      await bearer.remove(id);
       // Its sign-in goes with it: the server forgets it where it offers that, and Secrets either way.
       const signIn = signIns.find((entry) => entry.id === id);
       if (signIn) {
@@ -1252,7 +1409,16 @@ export function mcpIntegration(
         const { uri } = input as { uri: string };
         const linked = await linkOf(id);
         const link = linked();
-        return { text: resourceAnswer(await link.client.readResource({ uri })) };
+        try {
+          return { text: resourceAnswer(await link.client.readResource({ uri })) };
+        } catch (error) {
+          const out = signedOutBy(id, error);
+          if (out) {
+            await stop(id);
+            throw out;
+          }
+          throw error;
+        }
       }
       const tool = server.tools.find((entry) => entry.action === action);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
@@ -1269,7 +1435,10 @@ export function mcpIntegration(
       } catch (error) {
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);
-        if (out) throw out;
+        if (out) {
+          await stop(id);
+          throw out;
+        }
         if (error instanceof McpConnectError) throw error;
         // The call left for the server: whether its tool acted is not known.
         throw new IntegrationOutcomeUnknown(error instanceof Error ? error.message : String(error));
@@ -1283,7 +1452,16 @@ export function mcpIntegration(
         throw new McpConnectError(`${server.name} tells of nothing called ${event}.`);
       const linked = await linkOf(id);
       const link = linked();
-      await listen(server, link);
+      try {
+        await listen(server, link);
+      } catch (error) {
+        const out = signedOutBy(id, error);
+        if (out) {
+          await stop(id);
+          throw out;
+        }
+        throw error;
+      }
       linked();
       const now = `${link.generation}:${link.seq}`;
       if (cursor === null) return { cursor: now, items: [] };

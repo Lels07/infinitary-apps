@@ -26,6 +26,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | automation | automatización | The Settings section and each scheduled prompt in it; feminine ("creada por tu primer oficial"). |
 | backlog | pendientes | |
 | batch (your approved changes, combined) | lote | As in "la comprobación del lote"; masculine. |
+| Bearer token | token Bearer | A credential sent in an HTTP Authorization header. |
 | borderless (a game's display mode) | sin bordes | As games name it in their display settings. |
 | branch | rama | GitHub's Spanish docs say "rama"; "la rama principal". |
 | bring up to date | poner al día | "lo haya puesto al día"; used where English says rebase or resolve a conflict. |

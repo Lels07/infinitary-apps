@@ -32,6 +32,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | backlog | قائمة المهام المؤجلة | |
 | batch (your approved changes, combined) | الدفعة | As in "فحص الدفعة"; feminine, so a held batch is "معلّقة". |
 | batch / batch run | دفعة / تشغيل الدفعة | Matches "طلب سحب مجمّع" and "فحص الدفعة". |
+| Bearer token | رمز Bearer | A credential sent in an HTTP Authorization header. |
 | board (task board) | لوح المهام | "لوح" kept apart from "لوحة" (panel). |
 | borderless (a game's display mode) | بلا حدود | As games name it in their display settings. |
 | branch | فرع | "الفرع الرئيسي" for the main branch. |

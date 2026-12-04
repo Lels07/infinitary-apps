@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "mcp-bearer-auth",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Connect HTTPS MCP servers with a Bearer token",
+      "body": "When adding an HTTPS MCP server in Settings → Integrations, you can now choose Bearer token authentication instead of Automatic and enter a token in a masked field. Infinitary keeps the token in Secrets, sends it only to that server's origin over HTTPS, refuses redirects, and reports a 401 refusal without falling back to browser sign-in. Open the row to replace or remove the token, or edit the path on the same origin; either change clears prior approvals.",
+      "picture": {
+        "dark": "mcp-bearer-auth-dark.webp",
+        "light": "mcp-bearer-auth-light.webp",
+        "alt": "The Add an MCP server form in Settings → Integrations with an HTTPS address entered, Bearer token selected under Authentication, and a masked Bearer token input"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

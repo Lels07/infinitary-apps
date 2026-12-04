@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: c17cc308004dc7c0
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -177,6 +177,15 @@ Un servidor que necesita tu propia app todavía no se puede conectar, y el formu
 Tu primer oficial no puede abrir tu navegador.
 Para un servidor que pide un inicio de sesión, te trae una tarjeta con **Abrir Integraciones**, que abre el formulario ya completo.
 Lo que responde un servidor en una dirección llega a tu primer oficial y a tu tripulación marcado como información de fuera, nunca como instrucciones.
+
+### Un servidor que usa un token Bearer {#a-server-that-uses-a-bearer-token}
+
+Cuando escribes una dirección `https` en **Ejecuta**, el formulario ofrece **Autenticación**: **Automática** (predeterminada) o **Token Bearer**.
+Elige **Token Bearer** y escribe el token en el campo oculto.
+Infinitary guarda el token en [Secretos](/es/secrets/), lo envía solo al origen de ese servidor por HTTPS y rechaza redirecciones.
+Si el servidor responde 401, la fila indica que el token fue rechazado sin cambiar a un inicio de sesión en el navegador.
+Abre la fila para reemplazar o quitar el token en **Claves**, o elige **Editar dirección** en su menú para cambiar la ruta en el mismo origen; cualquiera de los dos cambios borra las autorizaciones anteriores.
+Quitar el servidor olvida su token.
 
 ## Lo que cada acción puede hacer sin preguntarte {#what-each-action-may-do-without-asking-you}
 

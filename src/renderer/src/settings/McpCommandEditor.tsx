@@ -7,11 +7,13 @@ import { Button, Input } from "../design";
 export function McpCommandEditor({
   runs,
   revision,
+  address = false,
   onSave,
   onClose,
 }: {
   runs: string;
   revision: string;
+  address?: boolean;
   onSave: (runs: string, expected: string) => Promise<void>;
   onClose: () => void;
 }) {
@@ -42,7 +44,7 @@ export function McpCommandEditor({
     <div className="fm-integrations-command">
       <form
         ref={form}
-        aria-label={m.integrationsMcpEditCommand()}
+        aria-label={address ? m.integrationsMcpEditAddress() : m.integrationsMcpEditCommand()}
         onSubmit={submit}
         onKeyDown={(event) => {
           if (event.key === "Escape" && !saving) {
@@ -69,7 +71,9 @@ export function McpCommandEditor({
             }}
           />
         </div>
-        <p id={`${id}-hint`}>{m.integrationsMcpEditHint()}</p>
+        <p id={`${id}-hint`}>
+          {address ? m.integrationsMcpEditAddressHint() : m.integrationsMcpEditHint()}
+        </p>
         <p id={`${id}-status`} role="status">
           {tooLong ? m.integrationsMcpRunsTooLong({ max: formatNumber(MCP_RUNS_MAX) }) : problem}
         </p>

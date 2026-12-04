@@ -4,6 +4,7 @@ import type {
   IntegrationDoorView,
   IntegrationEffect,
   IntegrationKind,
+  IntegrationSecretView,
 } from "@shared/integrations";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationScope } from "@shared/writeAsk";
@@ -170,6 +171,8 @@ export type IntegrationConnection = {
   /** What it runs, for Settings alone (`IntegrationView.runs`). */
   runs?: string;
   canEditRuns?: true;
+  credentialRevision?: string;
+  secrets?: readonly IntegrationSecretView[];
   actions: readonly IntegrationActionSpec[];
   events?: readonly IntegrationEventSpec[];
   /** The inbox's door, for Settings alone (`IntegrationView.door`). */
@@ -303,6 +306,7 @@ export type IntegrationBinding = {
     input: unknown,
     claim?: (id: string) => boolean,
     signIn?: IntegrationSignInHandle,
+    bearerToken?: string,
   ) => Promise<string>;
   /**
    * Sign one connection in again in the person's browser (an MCP server's
@@ -331,6 +335,12 @@ export type IntegrationBinding = {
   check: (id: string) => Promise<void>;
   /** Discover the replacement before handing its synchronous publish to the service. */
   editRuns?: (id: string, runs: string, commit: (save: () => void) => void) => Promise<void>;
+  setSecret?: (
+    id: string,
+    slot: string,
+    value: string | null,
+    commit: (save: () => void) => void,
+  ) => Promise<void>;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
   remove: (id: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */

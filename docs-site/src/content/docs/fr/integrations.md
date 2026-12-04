@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: c17cc308004dc7c0
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -177,6 +177,15 @@ Un serveur qui a besoin d’une app à vous ne peut pas encore être connecté, 
 Votre second ne peut pas ouvrir votre navigateur.
 Pour un serveur qui demande une connexion, il vous apporte une carte avec **Ouvrir Intégrations**, qui ouvre le formulaire déjà rempli.
 Ce que répond un serveur situé à une adresse parvient à votre second et à votre équipage marqué comme des informations venues de l’extérieur, jamais comme des instructions.
+
+### Un serveur qui utilise un jeton Bearer {#a-server-that-uses-a-bearer-token}
+
+Quand vous saisissez une adresse `https` sous **Exécute**, le formulaire propose **Authentification** : **Automatique** (par défaut) ou **Jeton Bearer**.
+Choisissez **Jeton Bearer** et saisissez le jeton dans le champ masqué.
+Infinitary garde le jeton dans [Secrets](/fr/secrets/), l’envoie uniquement à l’origine de ce serveur en HTTPS et refuse les redirections.
+Si le serveur répond 401, la ligne indique que le jeton a été refusé sans basculer vers une connexion dans le navigateur.
+Ouvrez la ligne pour remplacer ou retirer le jeton sous **Clés**, ou choisissez **Modifier l’adresse** dans son menu pour changer le chemin sur la même origine ; chaque changement efface les autorisations précédentes.
+Retirer le serveur oublie son jeton.
 
 ## Ce que chaque action peut faire sans vous demander {#what-each-action-may-do-without-asking-you}
 

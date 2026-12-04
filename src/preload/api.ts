@@ -887,9 +887,13 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       places: () => invoke("inf:integrations:places"),
       forgetPlace: (id, action, scope) =>
         invoke("inf:integrations:forget-place", id, action, scope),
-      remove: (id) => invoke("inf:integrations:remove", id),
+      remove: (id) =>
+        readableRequest("inf:integrations:remove", () => invoke("inf:integrations:remove", id)),
       check: (id) => invoke("inf:integrations:check", id),
-      secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
+      secret: (id, slot, value) =>
+        readableRequest("inf:integrations:secret", () =>
+          invoke("inf:integrations:secret", id, slot, value),
+        ),
       keepClient: (kind, file) => invoke("inf:integrations:client", kind, file),
       onChange: (listener) => subscribe("inf:integrations", listener),
     },

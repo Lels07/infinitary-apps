@@ -29,6 +29,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | backlog | バックログ | Common in Japanese project tools. |
 | batch (your approved changes, combined) | 一括プルリクエスト | The batch is named by its pull request; バッチ is avoided as jargon. |
 | batched pull request | 一括プルリクエスト | Delivery where approved changes merge together in a batch. |
+| Bearer token | Bearer トークン | A credential sent in an HTTP Authorization header. |
 | borderless (a game's display mode) | ボーダーレス | As games name it in their display settings. |
 | branch | ブランチ | GitHub Japanese docs. |
 | bring up to date | 最新の状態に更新 | Replaces rebase; 競合 (conflict) is avoided and the clash is said as 食い違い. |

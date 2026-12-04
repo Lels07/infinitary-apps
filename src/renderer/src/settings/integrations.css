@@ -448,3 +448,34 @@
 .fm-integrations-command .fm-forges-aside-actions {
   margin-block-start: var(--space-2);
 }
+
+.fm-mcp-auth {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.fm-mcp-auth > legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+}
+
+.fm-mcp-auth > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-1);
+}
+
+.fm-mcp-auth > .fm-forges-field {
+  margin-block-start: var(--space-2);
+}
+
+.fm-mcp-auth > .fm-forges-field > span {
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+}

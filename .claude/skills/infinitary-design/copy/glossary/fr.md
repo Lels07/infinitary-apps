@@ -29,6 +29,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | backlog | réserve | A plain word for tasks waiting for your Start. |
 | batch (your approved changes, combined) | lot | Masculine; "groupée" stays the adjective of the pull request and its check. |
 | batched pull request | demande de tirage groupée | |
+| Bearer token | jeton Bearer | A credential sent in an HTTP Authorization header. |
 | borderless (a game's display mode) | sans bordure | As games name it in their display settings. |
 | branch | branche | |
 | bring up to date | mettre à jour | "l’aura mise à jour"; never "rebaser" and never "conflit". |

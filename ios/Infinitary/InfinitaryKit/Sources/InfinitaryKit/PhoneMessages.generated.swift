@@ -1799,6 +1799,19 @@ public enum PhoneMessages {
     public static func `integrationsGoogleWithoutDrive`() -> String { PhoneWords.format("integrationsGoogleWithoutDrive", []) }
     public static func `integrationsGoogleWithoutDriveDetail`() -> String { PhoneWords.format("integrationsGoogleWithoutDriveDetail", []) }
     public static func `integrationsMcpAdd`(`name`: String) -> String { PhoneWords.format("integrationsMcpAdd", [`name`]) }
+    public static func `integrationsMcpAuthentication`() -> String { PhoneWords.format("integrationsMcpAuthentication", []) }
+    public static func `integrationsMcpAutomatic`() -> String { PhoneWords.format("integrationsMcpAutomatic", []) }
+    public static func `integrationsMcpBearerHint`() -> String { PhoneWords.format("integrationsMcpBearerHint", []) }
+    public static func `integrationsMcpBearerHttps`() -> String { PhoneWords.format("integrationsMcpBearerHttps", []) }
+    public static func `integrationsMcpBearerInvalid`() -> String { PhoneWords.format("integrationsMcpBearerInvalid", []) }
+    public static func `integrationsMcpBearerOrigin`() -> String { PhoneWords.format("integrationsMcpBearerOrigin", []) }
+    public static func `integrationsMcpBearerRefused`() -> String { PhoneWords.format("integrationsMcpBearerRefused", []) }
+    public static func `integrationsMcpBearerRemoveFailed`() -> String { PhoneWords.format("integrationsMcpBearerRemoveFailed", []) }
+    public static func `integrationsMcpBearerToken`() -> String { PhoneWords.format("integrationsMcpBearerToken", []) }
+    public static func `integrationsMcpBearerUnavailable`() -> String { PhoneWords.format("integrationsMcpBearerUnavailable", []) }
+    public static func `integrationsMcpBearerUnreadable`() -> String { PhoneWords.format("integrationsMcpBearerUnreadable", []) }
+    public static func `integrationsMcpEditAddress`() -> String { PhoneWords.format("integrationsMcpEditAddress", []) }
+    public static func `integrationsMcpEditAddressHint`() -> String { PhoneWords.format("integrationsMcpEditAddressHint", []) }
     public static func `integrationsMcpEditCannotConnect`() -> String { PhoneWords.format("integrationsMcpEditCannotConnect", []) }
     public static func `integrationsMcpEditChanged`() -> String { PhoneWords.format("integrationsMcpEditChanged", []) }
     public static func `integrationsMcpEditCommand`() -> String { PhoneWords.format("integrationsMcpEditCommand", []) }
@@ -7663,6 +7676,19 @@ extension PhoneWords {
         "integrationsGoogleWithoutDrive": [],
         "integrationsGoogleWithoutDriveDetail": [],
         "integrationsMcpAdd": ["name"],
+        "integrationsMcpAuthentication": [],
+        "integrationsMcpAutomatic": [],
+        "integrationsMcpBearerHint": [],
+        "integrationsMcpBearerHttps": [],
+        "integrationsMcpBearerInvalid": [],
+        "integrationsMcpBearerOrigin": [],
+        "integrationsMcpBearerRefused": [],
+        "integrationsMcpBearerRemoveFailed": [],
+        "integrationsMcpBearerToken": [],
+        "integrationsMcpBearerUnavailable": [],
+        "integrationsMcpBearerUnreadable": [],
+        "integrationsMcpEditAddress": [],
+        "integrationsMcpEditAddressHint": [],
         "integrationsMcpEditCannotConnect": [],
         "integrationsMcpEditChanged": [],
         "integrationsMcpEditCommand": [],

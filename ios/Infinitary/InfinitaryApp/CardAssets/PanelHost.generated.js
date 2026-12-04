@@ -56580,6 +56580,357 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add ${name}`;
   }
+  function integrationsMcpAuthentication() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المصادقة`;
+      case "de":
+        return `Authentifizierung`;
+      case "es":
+        return `Autenticación`;
+      case "fr":
+        return `Authentification`;
+      case "ja":
+        return `認証`;
+      case "ko":
+        return `인증`;
+      case "pt-BR":
+        return `Autenticação`;
+      case "zh-Hans":
+        return `身份验证`;
+      case "zh-Hant":
+        return `驗證`;
+      case "en-XA":
+        return `[Åûţĥéñţîçáţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Authentication‬`;
+    }
+    return `Authentication`;
+  }
+  function integrationsMcpAutomatic() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلقائي`;
+      case "de":
+        return `Automatisch`;
+      case "es":
+        return `Automática`;
+      case "fr":
+        return `Automatique`;
+      case "ja":
+        return `自動`;
+      case "ko":
+        return `자동`;
+      case "pt-BR":
+        return `Automática`;
+      case "zh-Hans":
+        return `自动`;
+      case "zh-Hant":
+        return `自動`;
+      case "en-XA":
+        return `[Åûţöɱáţîç ~~~]`;
+      case "ar-XB":
+        return `‮Automatic‬`;
+    }
+    return `Automatic`;
+  }
+  function integrationsMcpBearerHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ Infinitary الرمز في Secrets ويرسله فقط إلى أصل هذا الخادم.`;
+      case "de":
+        return `Infinitary bewahrt das Token in Secrets auf und sendet es nur an den Ursprung dieses Servers.`;
+      case "es":
+        return `Infinitary guarda el token en Secrets y solo lo envía al origen de este servidor.`;
+      case "fr":
+        return `Infinitary conserve le jeton dans Secrets et l’envoie uniquement à l’origine de ce serveur.`;
+      case "ja":
+        return `Infinitary はトークンを Secrets に保管し、このサーバーのオリジンにのみ送信します。`;
+      case "ko":
+        return `Infinitary는 토큰을 Secrets에 보관하고 이 서버의 출처에만 전송합니다.`;
+      case "pt-BR":
+        return `O Infinitary guarda o token em Secrets e o envia apenas à origem deste servidor.`;
+      case "zh-Hans":
+        return `Infinitary 将令牌保存在 Secrets 中，仅将其发送到此服务器的来源。`;
+      case "zh-Hant":
+        return `Infinitary 將權杖保存在 Secrets 中，只傳送至此伺服器的來源。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥé ţöķéñ îñ Šéçŕéţš áñð šéñðš îţ öñļý ţö ţĥîš šéŕṽéŕ’š öŕîĝîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps the token in Secrets and sends it only to this server’s origin.‬`;
+    }
+    return `Infinitary keeps the token in Secrets and sends it only to this server’s origin.`;
+  }
+  function integrationsMcpBearerHttps() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتطلب مصادقة Bearer عنوان HTTPS.`;
+      case "de":
+        return `Die Bearer-Authentifizierung benötigt eine HTTPS-Adresse.`;
+      case "es":
+        return `La autenticación Bearer requiere una dirección HTTPS.`;
+      case "fr":
+        return `L’authentification Bearer exige une adresse HTTPS.`;
+      case "ja":
+        return `Bearer 認証には HTTPS アドレスが必要です。`;
+      case "ko":
+        return `Bearer 인증에는 HTTPS 주소가 필요합니다.`;
+      case "pt-BR":
+        return `A autenticação Bearer exige um endereço HTTPS.`;
+      case "zh-Hans":
+        return `Bearer 身份验证需要 HTTPS 地址。`;
+      case "zh-Hant":
+        return `Bearer 驗證需要 HTTPS 位址。`;
+      case "en-XA":
+        return `[Ɓéáŕéŕ áûţĥéñţîçáţîöñ ŕéǫûîŕéš áñ ĤŢŢÞŠ áððŕéšš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Bearer authentication requires an HTTPS address.‬`;
+    }
+    return `Bearer authentication requires an HTTPS address.`;
+  }
+  function integrationsMcpBearerInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل رمز Bearer صالحًا.`;
+      case "de":
+        return `Gib ein gültiges Bearer-Token ein.`;
+      case "es":
+        return `Introduce un token Bearer válido.`;
+      case "fr":
+        return `Saisissez un jeton Bearer valide.`;
+      case "ja":
+        return `有効な Bearer トークンを入力してください。`;
+      case "ko":
+        return `유효한 Bearer 토큰을 입력하세요.`;
+      case "pt-BR":
+        return `Digite um token Bearer válido.`;
+      case "zh-Hans":
+        return `请输入有效的 Bearer 令牌。`;
+      case "zh-Hant":
+        return `請輸入有效的 Bearer 權杖。`;
+      case "en-XA":
+        return `[Éñţéŕ á ṽáļîð Ɓéáŕéŕ ţöķéñ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter a valid Bearer token.‬`;
+    }
+    return `Enter a valid Bearer token.`;
+  }
+  function integrationsMcpBearerOrigin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرمز مرتبط بأصل آخر. أزل هذا الخادم وأضف العنوان الجديد.`;
+      case "de":
+        return `Das Token ist an einen anderen Ursprung gebunden. Entferne diesen Server und füge die neue Adresse hinzu.`;
+      case "es":
+        return `El token está ligado a otro origen. Elimina este servidor y añade la nueva dirección.`;
+      case "fr":
+        return `Le jeton est lié à une autre origine. Supprimez ce serveur et ajoutez la nouvelle adresse.`;
+      case "ja":
+        return `トークンは別のオリジンに結び付いています。このサーバーを削除し、新しいアドレスを追加してください。`;
+      case "ko":
+        return `토큰이 다른 출처에 연결되어 있습니다. 이 서버를 삭제하고 새 주소를 추가하세요.`;
+      case "pt-BR":
+        return `O token está vinculado a outra origem. Remova este servidor e adicione o novo endereço.`;
+      case "zh-Hans":
+        return `令牌绑定到其他来源。请移除此服务器并添加新地址。`;
+      case "zh-Hant":
+        return `權杖綁定至其他來源。請移除此伺服器並加入新位址。`;
+      case "en-XA":
+        return `[Ţĥé ţöķéñ îš ƀöûñð ţö áñöţĥéŕ öŕîĝîñ. Ŕéɱöṽé ţĥîš šéŕṽéŕ áñð áðð ţĥé ñéŵ áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The token is bound to another origin. Remove this server and add the new address.‬`;
+    }
+    return `The token is bound to another origin. Remove this server and add the new address.`;
+  }
+  function integrationsMcpBearerRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الخادم رمز Bearer الخاص به.`;
+      case "de":
+        return `Der Server hat sein Bearer-Token abgelehnt.`;
+      case "es":
+        return `El servidor rechazó su token Bearer.`;
+      case "fr":
+        return `Le serveur a refusé son jeton Bearer.`;
+      case "ja":
+        return `サーバーが Bearer トークンを拒否しました。`;
+      case "ko":
+        return `서버가 Bearer 토큰을 거부했습니다.`;
+      case "pt-BR":
+        return `O servidor recusou seu token Bearer.`;
+      case "zh-Hans":
+        return `服务器拒绝了其 Bearer 令牌。`;
+      case "zh-Hant":
+        return `伺服器拒絕了其 Bearer 權杖。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð îţš Ɓéáŕéŕ ţöķéñ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server refused its Bearer token.‬`;
+    }
+    return `The server refused its Bearer token.`;
+  }
+  function integrationsMcpBearerRemoveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذرت إزالة رمز الخادم من Secrets.`;
+      case "de":
+        return `Das Token des Servers konnte nicht aus Secrets entfernt werden.`;
+      case "es":
+        return `No se pudo eliminar el token del servidor de Secrets.`;
+      case "fr":
+        return `Le jeton du serveur n’a pas pu être supprimé de Secrets.`;
+      case "ja":
+        return `サーバーのトークンを Secrets から削除できませんでした。`;
+      case "ko":
+        return `서버의 토큰을 Secrets에서 삭제하지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível remover o token do servidor de Secrets.`;
+      case "zh-Hans":
+        return `无法从 Secrets 中删除服务器的令牌。`;
+      case "zh-Hant":
+        return `無法從 Secrets 移除伺服器的權杖。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ’š ţöķéñ çöûļð ñöţ ƀé ŕéɱöṽéð ƒŕöɱ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server’s token could not be removed from Secrets.‬`;
+    }
+    return `The server’s token could not be removed from Secrets.`;
+  }
+  function integrationsMcpBearerToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رمز Bearer`;
+      case "de":
+        return `Bearer-Token`;
+      case "es":
+        return `Token Bearer`;
+      case "fr":
+        return `Jeton Bearer`;
+      case "ja":
+        return `Bearer トークン`;
+      case "ko":
+        return `Bearer 토큰`;
+      case "pt-BR":
+        return `Token Bearer`;
+      case "zh-Hans":
+        return `Bearer 令牌`;
+      case "zh-Hant":
+        return `Bearer 權杖`;
+      case "en-XA":
+        return `[Ɓéáŕéŕ ţöķéñ ~~~~]`;
+      case "ar-XB":
+        return `‮Bearer token‬`;
+    }
+    return `Bearer token`;
+  }
+  function integrationsMcpBearerUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح Secrets أو أعدّه لاستخدام رمز هذا الخادم.`;
+      case "de":
+        return `Entsperre oder richte Secrets ein, um das Token dieses Servers zu verwenden.`;
+      case "es":
+        return `Desbloquea o configura Secrets para usar el token de este servidor.`;
+      case "fr":
+        return `Déverrouillez ou configurez Secrets pour utiliser le jeton de ce serveur.`;
+      case "ja":
+        return `このサーバーのトークンを使うには Secrets を解除または設定してください。`;
+      case "ko":
+        return `이 서버의 토큰을 사용하려면 Secrets를 잠금 해제하거나 설정하세요.`;
+      case "pt-BR":
+        return `Desbloqueie ou configure Secrets para usar o token deste servidor.`;
+      case "zh-Hans":
+        return `请解锁或设置 Secrets，以使用此服务器的令牌。`;
+      case "zh-Hant":
+        return `請解鎖或設定 Secrets，以使用此伺服器的權杖。`;
+      case "en-XA":
+        return `[Ûñļöçķ öŕ šéţ ûþ Šéçŕéţš ţö ûšé ţĥîš šéŕṽéŕ’š ţöķéñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Unlock or set up Secrets to use this server’s token.‬`;
+    }
+    return `Unlock or set up Secrets to use this server’s token.`;
+  }
+  function integrationsMcpBearerUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذرت قراءة إعدادات مصادقة الخادم.`;
+      case "de":
+        return `Die Authentifizierungseinstellungen des Servers können nicht gelesen werden.`;
+      case "es":
+        return `No se puede leer la configuración de autenticación del servidor.`;
+      case "fr":
+        return `Les réglages d’authentification du serveur ne peuvent pas être lus.`;
+      case "ja":
+        return `サーバーの認証設定を読み取れません。`;
+      case "ko":
+        return `서버의 인증 설정을 읽을 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível ler as configurações de autenticação do servidor.`;
+      case "zh-Hans":
+        return `无法读取服务器的身份验证设置。`;
+      case "zh-Hant":
+        return `無法讀取伺服器的驗證設定。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ’š áûţĥéñţîçáţîöñ šéţţîñĝš çáññöţ ƀé ŕéáð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server’s authentication settings cannot be read.‬`;
+    }
+    return `The server’s authentication settings cannot be read.`;
+  }
+  function integrationsMcpEditAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل العنوان`;
+      case "de":
+        return `Adresse bearbeiten`;
+      case "es":
+        return `Editar dirección`;
+      case "fr":
+        return `Modifier l’adresse`;
+      case "ja":
+        return `アドレスを編集`;
+      case "ko":
+        return `주소 편집`;
+      case "pt-BR":
+        return `Editar endereço`;
+      case "zh-Hans":
+        return `编辑地址`;
+      case "zh-Hant":
+        return `編輯位址`;
+      case "en-XA":
+        return `[Éðîţ áððŕéšš ~~~~]`;
+      case "ar-XB":
+        return `‮Edit address‬`;
+    }
+    return `Edit address`;
+  }
+  function integrationsMcpEditAddressHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى الرمز مرتبطًا بهذا الأصل. يتحقق Infinitary من الخادم مجددًا ويمحو الموافقات السابقة.`;
+      case "de":
+        return `Das Token bleibt an diesen Ursprung gebunden. Infinitary prüft den Server erneut und löscht frühere Freigaben.`;
+      case "es":
+        return `El token sigue ligado a este origen. Infinitary vuelve a comprobar el servidor y borra las autorizaciones anteriores.`;
+      case "fr":
+        return `Le jeton reste lié à cette origine. Infinitary vérifie à nouveau le serveur et efface les autorisations précédentes.`;
+      case "ja":
+        return `トークンはこのオリジンに結び付いたままです。Infinitary はサーバーを再確認し、以前の承認を消去します。`;
+      case "ko":
+        return `토큰은 이 출처에 계속 연결됩니다. Infinitary가 서버를 다시 확인하고 이전 승인을 지웁니다.`;
+      case "pt-BR":
+        return `O token continua vinculado a esta origem. O Infinitary verifica o servidor novamente e apaga as aprovações anteriores.`;
+      case "zh-Hans":
+        return `令牌仍绑定到此来源。Infinitary 会重新检查服务器并清除之前的批准。`;
+      case "zh-Hant":
+        return `權杖仍綁定至此來源。Infinitary 會重新檢查伺服器並清除先前的核准。`;
+      case "en-XA":
+        return `[Ţĥé ţöķéñ šţáýš ƀöûñð ţö ţĥîš öŕîĝîñ. Îñƒîñîţáŕý çĥéçķš ţĥé šéŕṽéŕ áĝáîñ áñð çļéáŕš þŕîöŕ áþþŕöṽáļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The token stays bound to this origin. Infinitary checks the server again and clears prior approvals.‬`;
+    }
+    return `The token stays bound to this origin. Infinitary checks the server again and clears prior approvals.`;
+  }
   function integrationsMcpEditCannotConnect() {
     switch (currentLanguage()) {
       case "ar":
@@ -145002,6 +145353,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleWithoutDrive,
     integrationsGoogleWithoutDriveDetail,
     integrationsMcpAdd,
+    integrationsMcpAuthentication,
+    integrationsMcpAutomatic,
+    integrationsMcpBearerHint,
+    integrationsMcpBearerHttps,
+    integrationsMcpBearerInvalid,
+    integrationsMcpBearerOrigin,
+    integrationsMcpBearerRefused,
+    integrationsMcpBearerRemoveFailed,
+    integrationsMcpBearerToken,
+    integrationsMcpBearerUnavailable,
+    integrationsMcpBearerUnreadable,
+    integrationsMcpEditAddress,
+    integrationsMcpEditAddressHint,
     integrationsMcpEditCannotConnect,
     integrationsMcpEditChanged,
     integrationsMcpEditCommand,
@@ -149645,6 +150009,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleWithoutDrive": [],
     "integrationsGoogleWithoutDriveDetail": [],
     "integrationsMcpAdd": ["name"],
+    "integrationsMcpAuthentication": [],
+    "integrationsMcpAutomatic": [],
+    "integrationsMcpBearerHint": [],
+    "integrationsMcpBearerHttps": [],
+    "integrationsMcpBearerInvalid": [],
+    "integrationsMcpBearerOrigin": [],
+    "integrationsMcpBearerRefused": [],
+    "integrationsMcpBearerRemoveFailed": [],
+    "integrationsMcpBearerToken": [],
+    "integrationsMcpBearerUnavailable": [],
+    "integrationsMcpBearerUnreadable": [],
+    "integrationsMcpEditAddress": [],
+    "integrationsMcpEditAddressHint": [],
     "integrationsMcpEditCannotConnect": [],
     "integrationsMcpEditChanged": [],
     "integrationsMcpEditCommand": [],

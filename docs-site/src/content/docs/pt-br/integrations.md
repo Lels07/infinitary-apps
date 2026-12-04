@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: c17cc308004dc7c0
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -177,6 +177,15 @@ Um servidor que precisa de um app seu ainda não pode ser conectado, e o formul�
 Seu imediato não pode abrir seu navegador.
 Para um servidor que pede login, ele traz um cartão com **Abrir Integrações**, que abre o formulário já preenchido.
 O que um servidor em um endereço responde chega ao seu imediato e à sua tripulação marcado como informação de fora, nunca como instruções.
+
+### Um servidor que usa token Bearer {#a-server-that-uses-a-bearer-token}
+
+Quando você digita um endereço `https` em **Executa**, o formulário oferece **Autenticação**: **Automática** (padrão) ou **Token Bearer**.
+Escolha **Token Bearer** e digite o token no campo mascarado.
+O Infinitary guarda o token em [Segredos](/pt-br/secrets/), o envia apenas para a origem desse servidor por HTTPS e recusa redirecionamentos.
+Se o servidor responder 401, a linha informa que o token foi recusado sem mudar para login no navegador.
+Abra a linha para substituir ou remover o token em **Chaves**, ou escolha **Editar endereço** no menu para alterar o caminho na mesma origem; qualquer uma dessas alterações apaga as aprovações anteriores.
+Remover o servidor esquece o token dele.
 
 ## O que cada ação pode fazer sem perguntar a você {#what-each-action-may-do-without-asking-you}
 

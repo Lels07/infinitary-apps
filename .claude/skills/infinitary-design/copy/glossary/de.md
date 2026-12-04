@@ -33,6 +33,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | batch / batch run | Bündel / Bündellauf | Matches "gebündelter Pull Request"; "Sammelprüfung" stays the batch check. |
 | batch check | Sammelprüfung | The checks of a batch of approved changes, run together. |
 | batched pull request | gebündelter Pull Request | |
+| Bearer token | Bearer-Token | A credential sent in an HTTP Authorization header. |
 | borderless (a game's display mode) | randlos | As games name it in their display settings. |
 | branch | Branch | Masculine; "main branch" is "Hauptbranch". |
 | bring up to date | auf den neuesten Stand bringen | Replaces rebase and conflict; "kollidiert mit neuerer Arbeit" says what happened. |

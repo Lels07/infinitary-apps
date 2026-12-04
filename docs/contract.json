@@ -44629,6 +44629,12 @@
               "signIn": {
                 "type": "boolean",
                 "const": true
+              },
+              "bearerToken": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384,
+                "pattern": "^[\\x21-\\x7e]+$"
               }
             },
             "required": [

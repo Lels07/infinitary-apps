@@ -1332,7 +1332,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Integrations (docs/integrations.md): Settings and app_change alike.
     "inf:integrations:list": () => services.integrations.view(),
     "inf:integrations:add": (server, how) =>
-      services.integrations.add("mcp", server, how?.signIn === true),
+      services.integrations.add("mcp", server, how?.signIn === true, how?.bearerToken),
     "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
     "inf:integrations:sign-in-page": () => services.integrations.openSignInPage(),
     "inf:integrations:sign-in": async (kind, consent) => {

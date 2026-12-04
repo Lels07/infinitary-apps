@@ -80,9 +80,10 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
 }
 
 export function commandRevision(row: ConnectionRow): string {
-  return createHash("sha256")
-    .update(JSON.stringify([row.ref, row.connection.runs]))
-    .digest("hex");
+  const values = [row.ref, row.connection.runs];
+  if (row.connection.credentialRevision !== undefined)
+    values.push(row.connection.credentialRevision);
+  return createHash("sha256").update(JSON.stringify(values)).digest("hex");
 }
 
 export function checkGrant(row: ConnectionRow, expected: string | undefined): void {

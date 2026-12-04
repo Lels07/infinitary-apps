@@ -686,14 +686,21 @@ export class IntegrationsService {
     return allowance ? { ...sent, allowance } : sent;
   }
 
-  /**
-   * A key typed into an integration's row. No kind keeps one any more: a
-   * sign-in keeps its key in Secrets (docs/integrations.md, "Keys"), so
-   * every slot is refused and nothing is written.
-   */
-  setSecret(id: string, slot: string, _value: string | null): IntegrationsView {
+  async setSecret(id: string, slot: string, value: string | null): Promise<IntegrationsView> {
     const row = this.byId(id);
-    throw new IntegrationRefusal(`${this.viewOf(row).name} has no key named ${slot}.`);
+    if (!row.binding.setSecret || !row.connection.secrets?.some((entry) => entry.name === slot))
+      throw new IntegrationRefusal(`${this.viewOf(row).name} has no key named ${slot}.`);
+    let committed = false;
+    try {
+      await row.binding.setSecret(id, slot, value, (save) => {
+        replaceCommand(this.options.store, row, save);
+        committed = true;
+      });
+    } catch (error) {
+      if (committed) this.changed();
+      throw error;
+    }
+    return this.changed();
   }
 
   /** Text with every key a kind holds in memory replaced, for whatever leaves the service. */
@@ -1107,6 +1114,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     kind: IntegrationKind,
     input: { name: string } & Record<string, unknown>,
     signIn = false,
+    bearerToken?: string,
   ) {
     const binding = this.options.bindings.find((entry) => entry.kind === kind);
     if (!binding?.add)
@@ -1120,7 +1128,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.names.claim(input.name, kind, by);
     // Only Settings' own form signs in, in the person's browser; the first
     // mate's addition of a server that asks for one is refused with words.
-    const waiting = signIn ? this.waitForSignIn(input.name) : undefined;
+    const waiting =
+      signIn && bearerToken === undefined ? this.waitForSignIn(input.name) : undefined;
     let id: string;
     try {
       id = await binding.add(
@@ -1132,6 +1141,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           return true;
         },
         waiting?.handle,
+        bearerToken,
       );
     } catch (error) {
       if (waiting?.handle.signal.aborted)
@@ -1568,6 +1578,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
       ...(row.connection.door ? { door: row.connection.door } : {}),
       ...(row.connection.signIn ? { signIn: true as const } : {}),
+      ...(row.connection.secrets ? { secrets: [...row.connection.secrets] } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);

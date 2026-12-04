@@ -110,6 +110,7 @@ export const APPLICATION_SUITES = [
   "installed-devices.spec.ts",
   "integrations.spec.ts",
   "integrations-mcp.spec.ts",
+  "integrations-mcp-bearer.spec.ts",
   "installed-panel-containment.spec.ts",
   "installed-panels.spec.ts",
   "keyboard-regions.spec.ts",

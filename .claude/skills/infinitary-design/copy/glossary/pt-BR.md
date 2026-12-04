@@ -25,6 +25,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | automation | automação | The Settings section and each scheduled prompt in it; feminine ("criada pelo seu imediato"). |
 | backlog | backlog | Common in Brazilian software teams. |
 | batch | lote | "solicitação de pull em lote", "verificação em lote". |
+| Bearer token | token Bearer | A credential sent in an HTTP Authorization header. |
 | borderless (a game's display mode) | sem bordas | As games name it in their display settings. |
 | branch | branch | GitHub's Portuguese docs keep "branch"; masculine ("o branch principal"). |
 | bring up to date | atualizar | Replaces rebase and conflict; "não foi possível atualizá-la". |

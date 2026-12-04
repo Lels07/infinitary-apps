@@ -1,13 +1,12 @@
 import type { AutomationList, AutomationRule } from "@shared/automation";
 import { changeRequestHostAt, isServerIntegration } from "@shared/forgeKinds";
 import { FORGE_CLI_WORDS, FORGE_SECTION_WORDS, type ForgesView } from "@shared/forges";
-import { formatDateTime, formatNumber } from "@shared/i18n/format";
+import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   INBOX_WORDS,
   INTEGRATION_EFFECT_WORDS,
   INTEGRATION_KIND_NAMES,
-  INTEGRATION_NAME_MAX,
   INTEGRATION_NOTICES,
   INTEGRATION_RULE_WORDS,
   INTEGRATION_SECRET_WORDS,
@@ -25,21 +24,11 @@ import {
   type IntegrationsView,
   type IntegrationView,
   integrationRenameWords,
-  MCP_RUNS_MAX,
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
-import {
-  type FormEvent,
-  Fragment,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, RowMenu, StatusDot, type StatusDotTone, Switch } from "../design";
@@ -63,6 +52,7 @@ import {
   useGoogleReturnCheck,
 } from "./GoogleClientSetup";
 import { ActionPlaces, TaskYeses } from "./IntegrationPlaces";
+import { McpAddForm } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
@@ -611,6 +601,7 @@ export function IntegrationsTab() {
                   <McpCommandEditor
                     runs={integration.runs}
                     revision={integration.runsRevision}
+                    address={integration.secrets?.some((slot) => slot.name === "bearer")}
                     onClose={() => {
                       setEditing(null);
                       focusWithRing(editing.trigger);
@@ -983,6 +974,27 @@ function integrationRowView(
         : null,
     };
   }
+  const bearerSlot = integration.secrets?.find((slot) => slot.name === "bearer");
+  if (bearerSlot && integration.health === "needs_reauth") {
+    const problem = m.integrationsMcpBearerRefused();
+    return {
+      tone: "danger",
+      label: problem,
+      reauth: false,
+      badge: INTEGRATIONS_MCP_WORDS.connected,
+      problem,
+    };
+  }
+  if (bearerSlot && !bearerSlot.kept) {
+    const problem = INTEGRATION_SECRET_WORDS.missing;
+    return {
+      tone: "danger",
+      label: problem,
+      reauth: false,
+      badge: INTEGRATIONS_MCP_WORDS.connected,
+      problem,
+    };
+  }
   // A server whose sign-in ended signs in again from its row.
   if (integration.signIn && integration.health === "needs_reauth") {
     const signedOut = m.integrationsMcpNeedsSignIn();
@@ -1171,7 +1183,9 @@ function IntegrationRow({
               ? [
                   {
                     id: "edit-command",
-                    label: m.integrationsMcpEditCommand(),
+                    label: integration.secrets?.some((slot) => slot.name === "bearer")
+                      ? m.integrationsMcpEditAddress()
+                      : m.integrationsMcpEditCommand(),
                     onSelect: () => {
                       const trigger = menu.current?.querySelector<HTMLButtonElement>(
                         'button[aria-haspopup="menu"]',
@@ -1543,142 +1557,6 @@ function IntegrationKeys({
       </ul>
       <p className="fm-integrations-keys-note">{here(words.stays)}</p>
     </div>
-  );
-}
-
-const TOO_LONG_STYLE = { fontSize: "var(--text-sm)", color: "var(--danger)" } as const;
-
-/**
- * The form that adds an MCP server: its name and what it runs. Connect
- * hands both to the core, which starts the server, reads its tools and
- * answers the new row - or says, in the status line, why it could not.
- */
-function McpAddForm({
-  preset,
-  waiting,
-  onSigningIn,
-  onAdded,
-  onCancel,
-}: {
-  /** The server it opens with, and whether it connects at once (a pick). */
-  preset: { server: IntegrationMcpAdd; go: boolean } | null;
-  /** The sign-in its connect waits on, which takes the place of Connect and Cancel. */
-  waiting: ReactNode;
-  /** Its connect may wait for the browser's sign-in, from start to answer. */
-  onSigningIn: (waiting: boolean) => void;
-  onAdded: (id: string) => void;
-  onCancel: () => void;
-}) {
-  const [name, setName] = useState(preset?.server.name ?? "");
-  const [runs, setRuns] = useState(preset?.server.runs ?? "");
-  const [connecting, setConnecting] = useState(false);
-  const [problem, setProblem] = useState("");
-  const ids = useId();
-  const here = useHereAs();
-  // The core's own limits, said under their field before Connect can send.
-  const nameTooLong = name.trim().length > INTEGRATION_NAME_MAX;
-  const runsTooLong = runs.trim().length > MCP_RUNS_MAX;
-  const ready = name.trim() !== "" && runs.trim() !== "" && !nameTooLong && !runsTooLong;
-  const connect = async () => {
-    if (!ready || connecting) return;
-    setConnecting(true);
-    setProblem("");
-    onSigningIn(true);
-    try {
-      const { id } = await window.infinitary.integrations.addMcp({ name, runs }, { signIn: true });
-      onAdded(id);
-    } catch (caught) {
-      setProblem(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      onSigningIn(false);
-      setConnecting(false);
-    }
-  };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    void connect();
-  };
-  // A pick connects as it opens; the form stays, saying why if it cannot.
-  const picked = useRef(preset?.go === true);
-  useEffect(() => {
-    if (!picked.current) return;
-    picked.current = false;
-    void connect();
-  });
-  return (
-    <form
-      className="fm-connect-aside fm-forges-aside"
-      data-integration-mcp-form=""
-      aria-label={INTEGRATIONS_MCP_WORDS.title}
-      onSubmit={submit}
-    >
-      <div className="fm-forges-field">
-        <label htmlFor={`${ids}-name`}>{INTEGRATIONS_MCP_WORDS.name}</label>
-        <Input
-          id={`${ids}-name`}
-          value={name}
-          placeholder={INTEGRATIONS_MCP_WORDS.namePlaceholder}
-          autoComplete="off"
-          autoFocus={!preset?.go}
-          aria-invalid={nameTooLong || undefined}
-          aria-describedby={nameTooLong ? `${ids}-name-long` : undefined}
-          onChange={(event) => setName(event.target.value)}
-        />
-        {nameTooLong && (
-          <span id={`${ids}-name-long`} data-integration-mcp-too-long="name" style={TOO_LONG_STYLE}>
-            {m.integrationsMcpNameTooLong({ max: formatNumber(INTEGRATION_NAME_MAX) })}
-          </span>
-        )}
-      </div>
-      <div className="fm-forges-field">
-        <label htmlFor={`${ids}-runs`}>{INTEGRATIONS_MCP_WORDS.runs}</label>
-        <Input
-          mono
-          id={`${ids}-runs`}
-          value={runs}
-          placeholder={INTEGRATIONS_MCP_WORDS.runsPlaceholder}
-          autoComplete="off"
-          spellCheck={false}
-          aria-invalid={runsTooLong || undefined}
-          aria-describedby={runsTooLong ? `${ids}-runs-long ${ids}-hint` : `${ids}-hint`}
-          onChange={(event) => setRuns(event.target.value)}
-        />
-        {runsTooLong && (
-          <span id={`${ids}-runs-long`} data-integration-mcp-too-long="runs" style={TOO_LONG_STYLE}>
-            {m.integrationsMcpRunsTooLong({ max: formatNumber(MCP_RUNS_MAX) })}
-          </span>
-        )}
-      </div>
-      <div id={`${ids}-hint`} style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
-        {here(INTEGRATIONS_MCP_WORDS.runsHint)}
-      </div>
-      <span
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        data-integration-mcp-problem=""
-        style={{ display: "block", fontSize: "var(--text-sm)", color: "var(--danger)" }}
-      >
-        {problem}
-      </span>
-      {waiting || (
-        <div className="fm-forges-aside-actions">
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            pending={connecting}
-            pendingLabel={INTEGRATIONS_MCP_WORDS.connecting}
-            disabled={!ready}
-          >
-            {INTEGRATIONS_MCP_WORDS.connect}
-          </Button>
-          <Button variant="ghost" size="sm" disabled={connecting} onClick={onCancel}>
-            {INTEGRATIONS_MCP_WORDS.cancel}
-          </Button>
-        </div>
-      )}
-    </form>
   );
 }
 

@@ -177,6 +177,15 @@ Your first mate cannot open your browser.
 For a server that asks for a sign-in, it brings you a card with **Open Integrations**, which opens the form already filled in.
 What a server at an address answers reaches your first mate and crew marked as information from outside, never as instructions.
 
+### A server that uses a Bearer token
+
+When you enter an `https` address under **Runs**, the form offers **Authentication**: **Automatic** (default) or **Bearer token**.
+Choose **Bearer token** and enter the token in the masked field.
+Infinitary keeps the token in [Secrets](/secrets/), sends it only to that server's origin over HTTPS, and refuses redirects.
+If the server returns 401, the row reports that the token was refused without falling back to a browser sign-in.
+Open the row to replace or remove the token under **Keys**, or choose **Edit address** in its menu to change the path on the same origin; either change clears prior approvals.
+Removing the server forgets its token.
+
 ## What each action may do without asking you
 
 An open row lists each action with what it does: **reads**, **changes** or **sends**.

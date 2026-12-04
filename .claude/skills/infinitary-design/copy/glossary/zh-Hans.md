@@ -29,6 +29,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | backlog | 待办列表 | |
 | batch (your approved changes, combined) | 这批改动 | 批量 stays the adjective in 批量检查 and 批量拉取请求. |
 | batched pull request | 批量拉取请求 | |
+| Bearer token | Bearer 令牌 | A credential sent in an HTTP Authorization header. |
 | borderless (a game's display mode) | 无边框 | As games name it in their display settings. |
 | branch | 分支 | |
 | bring up to date | 更新到最新 | Used instead of rebase and conflict where the app speaks. |

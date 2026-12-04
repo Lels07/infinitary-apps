@@ -200,11 +200,14 @@ export const integrationLines = {
     toRequest: (v, current) => {
       const patch = integrationConfigureSchema.parse(v.changes);
       if (!("runs" in patch)) return [v.id, patch];
-      const expected = (current as IntegrationsView).integrations.find(
-        (row) => row.id === v.id,
-      )?.runsRevision;
-      if (!expected) throw new Error(m.integrationsMcpEditUnavailable());
-      return [v.id, { runs: patch.runs, expected }];
+      const row = (current as IntegrationsView).integrations.find((entry) => entry.id === v.id);
+      if (
+        !row?.runsRevision ||
+        row.secrets?.some((secret) => secret.name === "bearer") ||
+        (row.runs !== undefined && /^https?:\/\//i.test(row.runs.trim()))
+      )
+        throw new Error(m.integrationsMcpEditUnavailable());
+      return [v.id, { runs: patch.runs, expected: row.runsRevision }];
     },
     answers: (result) => {
       const saved = (result as IntegrationsView).refreshPending;

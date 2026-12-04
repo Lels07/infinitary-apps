@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: c17cc308004dc7c0
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -177,6 +177,15 @@ Ein Server, der eine eigene App von dir braucht, lässt sich noch nicht verbinde
 Dein erster Offizier kann deinen Browser nicht öffnen.
 Für einen Server, der eine Anmeldung verlangt, bringt er dir eine Karte mit **Integrationen öffnen**; damit öffnet sich das Formular schon ausgefüllt.
 Was ein Server unter einer Adresse antwortet, erreicht deinen ersten Offizier und deine Crew als Informationen von außen gekennzeichnet, nie als Anweisungen.
+
+### Ein Server mit Bearer-Token {#a-server-that-uses-a-bearer-token}
+
+Wenn du unter **Führt aus** eine `https`-Adresse eingibst, bietet das Formular **Authentifizierung**: **Automatisch** (Standard) oder **Bearer-Token**.
+Wähle **Bearer-Token** und gib das Token im verdeckten Feld ein.
+Infinitary bewahrt das Token in [Geheimnisse](/de/secrets/) auf, sendet es nur über HTTPS an den Ursprung dieses Servers und lehnt Weiterleitungen ab.
+Antwortet der Server mit 401, meldet die Zeile, dass das Token abgelehnt wurde, ohne zu einer Browser-Anmeldung zu wechseln.
+Öffne die Zeile, um das Token unter **Schlüssel** zu ersetzen oder zu entfernen, oder wähle **Adresse bearbeiten** im Menü, um den Pfad auf demselben Ursprung zu ändern; beide Änderungen löschen frühere Freigaben.
+Wenn du den Server entfernst, vergisst Infinitary sein Token.
 
 ## Was jede Aktion ohne Rückfrage tun darf {#what-each-action-may-do-without-asking-you}
 

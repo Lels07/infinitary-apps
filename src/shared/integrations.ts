@@ -522,12 +522,25 @@ export const integrationMcpAddSchema = z
   .strict();
 export type IntegrationMcpAdd = z.infer<typeof integrationMcpAddSchema>;
 
+/** Visible printable ASCII only: rejects whitespace, CR/LF and control characters. */
+const BEARER_TOKEN_PATTERN = /^[\x21-\x7e]+$/;
+
+export function isValidMcpBearerToken(value: string): boolean {
+  return integrationSecretValueSchema.safeParse(value).success && BEARER_TOKEN_PATTERN.test(value);
+}
+
 /**
  * How Settings adds an MCP server: `signIn` lets a server that asks for a
- * sign-in open it in the person's browser. The first mate's addition never
- * passes it.
+ * sign-in open it in the person's browser, and `bearerToken` connects an HTTPS
+ * server with a static Bearer token kept in Secrets. The first mate's addition
+ * never passes either.
  */
-export const integrationAddHowSchema = z.object({ signIn: z.literal(true) }).strict();
+export const integrationAddHowSchema = z
+  .object({
+    signIn: z.literal(true),
+    bearerToken: integrationSecretValueSchema.regex(BEARER_TOKEN_PATTERN).optional(),
+  })
+  .strict();
 export type IntegrationAddHow = z.infer<typeof integrationAddHowSchema>;
 
 /** The words Settings -> Integrations shows, and the host card's button that opens it. */
